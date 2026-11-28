@@ -541,18 +541,22 @@ process_pending() {
                 return 1
             fi
             echo "Installing yay (sudo will ask for your password)..."
-            if ! sudo pacman -S --noconfirm yay; then
+            if ! sudo pacman -Syu --noconfirm --needed yay; then
                 echo "😈 could not install yay."
                 pending_note
                 return 1
             fi
         fi
 
+        # Always -Syu, never a bare -S: the installed system is as old as the
+        # ISO, and a bare -S pulls the new app's deps from today's repos on top
+        # of it — a partial upgrade. telegram-desktop got qt6-wayland 6.12.1
+        # against qt6-base 6.12.0 and died on a Qt symbol lookup at launch.
         echo "Installing packages: ${native[*]}"
         echo "   (the output is also saved to $INSTALL_LOG)"
         echo
-        log "yay -S --noconfirm --needed ${native[*]}"
-        if yay -S --noconfirm --needed "${native[@]}" 2>&1 | tee -a "$INSTALL_LOG"; then
+        log "yay -Syu --noconfirm --needed ${native[*]}"
+        if yay -Syu --noconfirm --needed "${native[@]}" 2>&1 | tee -a "$INSTALL_LOG"; then
             clear_pending "${native[@]}"
         else
             # One broken package (stale mirror 404, bad signature, dead AUR
@@ -566,8 +570,8 @@ process_pending() {
             local pkg
             for pkg in "${native[@]}"; do
                 pacman -Q "$pkg" >/dev/null 2>&1 && continue
-                log "yay -S --noconfirm --needed $pkg (solo retry)"
-                if yay -S --noconfirm --needed "$pkg" 2>&1 | tee -a "$INSTALL_LOG"; then
+                log "yay -Syu --noconfirm --needed $pkg (solo retry)"
+                if yay -Syu --noconfirm --needed "$pkg" 2>&1 | tee -a "$INSTALL_LOG"; then
                     clear_pending "$pkg"
                 else
                     failed_pkgs+=("$pkg")
