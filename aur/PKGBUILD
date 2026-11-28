@@ -33,7 +33,7 @@ license=('MIT')
 depends=('bash' 'paru')
 makedepends=('go')
 source=("app-wiz4rd-$pkgver.tar::https://github.com/r4-ndm/app-wiz4rd/releases/download/v$pkgver/app-wiz4rd-$pkgver.tar")
-sha256sums=("ed936ec3e24c9586f5ef42bdd788e767030f552cbccd2e784633249c51381b53")
+sha256sums=("3162087e4f2dbd19c04e3036e48ba5b063b78c744a2baa548d58dd98743f9a57")
 
 build() {
     cd "$srcdir/app-wiz4rd-$pkgver/dialog"
