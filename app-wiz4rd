@@ -235,7 +235,15 @@ launch_terminal() {
         *)              [[ -n "${TERMINAL:-}" ]] || return 1
                         arr=("$term" -e bash -c "$inner") ;;
     esac
-    nohup "${arr[@]}" >/dev/null 2>&1 &
+    # Noctalia's kitty theme hook runs `pkill -USR1 kitty` at login, and a
+    # terminal that gets SIGUSR1 before installing its handler dies before
+    # drawing a window (2026-11-29 install: the autostart fired, nothing
+    # appeared). An ignored signal stays ignored across exec, so the hook can't
+    # kill it. The terminal's own errors go to the install log, never
+    # /dev/null, so a terminal that fails to start still leaves a trace.
+    local out="$INSTALL_LOG"
+    [[ -w "$INSTALL_LOG" || -w "$STATE_DIR" ]] || out=/dev/null
+    ( trap '' USR1; exec nohup "${arr[@]}" >>"$out" 2>&1 ) &
 }
 
 # rows: display<TAB>package<TAB>description<TAB>category<TAB>aliases
