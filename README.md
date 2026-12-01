@@ -1,8 +1,8 @@
 # 😈 app-wiz4rd
 
-The Syntropia "pick your favorite apps" wizard, standalone edition.
+The R4 "pick your favorite apps" wizard, standalone edition.
 
-A full-width `fzf` picker (with a 5-line slant `SYNTROPIA` banner, coloured
+A full-width `fzf` picker (with a 5-line `R4` banner, coloured
 category tags, package names, and adaptive description/alias columns) that
 installs whatever you check in a single `yay -S` transaction — official-repo
 and AUR packages alike. When `fzf` is not installed, it degrades gracefully to
@@ -26,12 +26,12 @@ Or run straight from a checkout:
 ## What it does
 
 - Opens a full-width `fzf` picker (`--no-preview`, rounded border) with the
-  centred 5-line slant `SYNTROPIA` banner at the top and a three-column list:
+  centred 5-line `R4` banner at the top and a three-column list:
   256-colour category (`%-10s`), bold package name (`%-26s`), and a description
   column truncated adaptively to terminal width (`desc_w = width - 44`, floor
   20) plus an optional dimmed `(aliases)` suffix so aliases stay searchable
   (`SPACE` tick, `ENTER` install, `ESC` cancel, type to filter).
-- **Numbered fallback**: if `fzf` is not installed (or `SYNTROPIA_PICKER_NO_FZF=1`
+- **Numbered fallback**: if `fzf` is not installed (or `R4_PICKER_NO_FZF=1`
   is set), falls back to a numbered list on stderr where you type space-separated
   numbers (e.g. `1 4 7`) to select apps.
 - Installs all picks in one `yay -S --noconfirm --needed` transaction with
@@ -39,15 +39,15 @@ Or run straight from a checkout:
   survives the window closing
 - **Web apps** (an `https://` package line) get a PWA-style desktop launcher
   instead — no install needed
-- **Local helpers** (a `syntropia-<name>` package field that exists as an
-  executable in `/usr/local/bin`, or `$SYNTROPIA_BIN_DIR`) run directly as
+- **Local helpers** (a `r4-<name>` package field that exists as an
+  executable in `/usr/local/bin`, or `$R4_BIN_DIR`) run directly as
   local helper commands before the `yay` batch, with output teed to
   `install.log` and each helper unqueued on success
 - Every pick is written to a **pending queue**
-  (`~/.config/syntropia/apps-wizard.pending`) *before* `yay` runs, and only
+  (`~/.config/r4/apps-wizard.pending`) *before* `yay` runs, and only
   packages that really installed leave it — an offline run loses nothing
 - `--once` mode self-disables after a **successful** install (completion
-  marker at `~/.config/syntropia/apps-wizard.done`); cancelling never marks
+  marker at `~/.config/r4/apps-wizard.done`); cancelling never marks
   done, so you can re-run any time. While the queue is non-empty, `--once`
   keeps running on each login until it drains
 - `--resume` installs whatever is queued, without opening the picker
@@ -76,7 +76,7 @@ Picking with no connection loses nothing:
 Queued 3 choice(s).
 😈 yay could not install everything — the picks stay queued, so nothing is lost.
 
-😈 3 app(s) are saved and waiting: ~/.config/syntropia/apps-wizard.pending
+😈 3 app(s) are saved and waiting: ~/.config/r4/apps-wizard.pending
    You are offline. Connect, then either log in again or run:
      app-wiz4rd --resume
 ```
@@ -95,14 +95,14 @@ category|display name|package|short description[|aliases]
 ```
 
 - `package` = pacman repo **or** AUR package name (yay resolves either),
-  an `https://` URL for a web app, or a `syntropia-<name>` command that exists
+  an `https://` URL for a web app, or a `r4-<name>` command that exists
   in `/usr/local/bin` (run as a local helper before the `yay` batch, each
   unqueued on success; if not executable in `/usr/local/bin`, it stays in the
   `yay` batch as a normal package)
 - Optional 5th field (`aliases`, e.g. `bw bitwig daw`) is rendered as a dimmed
   suffix `(bw bitwig daw)` so abbreviations and alternate keywords stay
   searchable in `fzf`
-- Copy it to `~/.config/syntropia/apps.list` and edit to make it yours — the
+- Copy it to `~/.config/r4/apps.list` and edit to make it yours — the
   wizard prefers the user copy over the bundled one
 - New category = just use a new category name on the line
 
@@ -111,7 +111,7 @@ category|display name|package|short description[|aliases]
 ```
 app-wiz4rd              the driver script (/usr/bin/app-wiz4rd when packaged)
 apps.list               the app catalog
-syntropia-apps.desktop  autostart template (used by --install-autostart)
+r4-apps.desktop  autostart template (used by --install-autostart)
 app-wiz4rd.desktop      app-menu launcher
 dialog/main.go          legacy Go TUI source (no longer used at runtime)
 aur/                    the AUR packaging (PKGBUILD, .SRCINFO)

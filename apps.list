@@ -1,10 +1,10 @@
-# 😈 Syntropia — Favorite Apps catalog for the first-boot wizard
+# 😈 R4 — Favorite Apps catalog for the first-boot wizard
 #
 # One app per line. Format (pipe-separated):
 #   category|display name|package|short description
 
-Syntropia|Syntropia|syntropia|Rebrand tooling — syntropia transform + update
-Syntropia|Syntropia Brews|syntropia-brews|Install Windows DAWs and VSTs via Wine + yabridge
+R4|R4|r4|Rebrand tooling — r4 transform + update
+R4|R4 Brews|r4-brews|Install Windows DAWs and VSTs via Wine + yabridge
 
 Chat|Telegram|telegram-desktop|Messaging app
 Chat|Discord|discord|Voice, video and text chat
@@ -58,4 +58,4 @@ Privacy|qBittorrent|qbittorrent|BitTorrent client
 Wallet|Electrum|electrum|Bitcoin wallet
 Wallet|ZKX Wallet|https://app.zkxwallet.com/#/unlock|Web wallet (requires Brave browser)
 
-Remote|SSH Setup|syntropia-ssh-setup|One-command SSH server setup
+Remote|SSH Setup|r4-ssh-setup|One-command SSH server setup

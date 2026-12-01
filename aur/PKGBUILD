@@ -1,7 +1,7 @@
 # Maintainer: r4-ndm
-# Contributor: Syntropia Team <hello@project-syntropia.io>
+# Contributor: R4 Team <hello@project-syntropia.io>
 #
-# app-wiz4rd — the Syntropia "pick your favorite apps" wizard, standalone
+# app-wiz4rd — the R4 "pick your favorite apps" wizard, standalone
 # edition. One grouped checkbox TUI (Bubble Tea / Charm ecosystem) that
 # installs whatever you check in a single `paru -S` transaction. The TUI is
 # a static Go binary with zero runtime dependencies.
@@ -26,7 +26,7 @@
 pkgname=app-wiz4rd
 pkgver=0.1.0
 pkgrel=1
-pkgdesc="Syntropia app wizard — pick your favorite apps, installs them together with paru"
+pkgdesc="R4 app wizard — pick your favorite apps, installs them together with paru"
 arch=('x86_64')
 url="https://github.com/r4-ndm/app-wiz4rd"
 license=('MIT')
@@ -38,7 +38,7 @@ sha256sums=("362fe8f248edea244c64f1a771695cfc2083a55f7b7ea369e5001cfe725c82b7")
 build() {
     cd "$srcdir/app-wiz4rd-$pkgver/dialog"
     msg "Building the static TUI (CGO_ENABLED=0)..."
-    CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o syntropia-apps-tui .
+    CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o r4-apps-tui .
 }
 
 package() {
@@ -46,8 +46,8 @@ package() {
     msg "Installing the wizard..."
     install -Dm755 "$_src/app-wiz4rd" "$pkgdir/usr/bin/app-wiz4rd"
     install -Dm644 "$_src/apps.list" "$pkgdir/usr/share/app-wiz4rd/apps.list"
-    install -Dm644 "$_src/syntropia-apps.desktop" "$pkgdir/usr/share/app-wiz4rd/syntropia-apps.desktop"
-    install -Dm755 "$_src/dialog/syntropia-apps-tui" "$pkgdir/usr/share/app-wiz4rd/dialog/syntropia-apps-tui"
+    install -Dm644 "$_src/r4-apps.desktop" "$pkgdir/usr/share/app-wiz4rd/r4-apps.desktop"
+    install -Dm755 "$_src/dialog/r4-apps-tui" "$pkgdir/usr/share/app-wiz4rd/dialog/r4-apps-tui"
     install -Dm644 "$_src/app-wiz4rd.desktop" "$pkgdir/usr/share/applications/app-wiz4rd.desktop"
     install -Dm644 "$_src/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
 }

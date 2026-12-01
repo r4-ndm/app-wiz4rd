@@ -1,5 +1,5 @@
 pkgbase = app-wiz4rd
-	pkgdesc = Syntropia app wizard — pick your favorite apps, installs them together with paru
+	pkgdesc = R4 app wizard — pick your favorite apps, installs them together with paru
 	pkgver = 0.1.0
 	pkgrel = 1
 	url = https://github.com/r4-ndm/app-wiz4rd

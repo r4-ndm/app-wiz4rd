@@ -1,7 +1,7 @@
 [Desktop Entry]
 Type=Application
 Version=1.0
-Name=Syntropia Apps
+Name=R4 Apps
 Comment=Pick your favorite apps (first-boot wizard)
 Exec=@SCRIPT@ --once
 Icon=system-software-install

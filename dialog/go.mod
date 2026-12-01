@@ -1,4 +1,4 @@
-module syntropia/dialog
+module r4/dialog
 
 go 1.26
 

@@ -30,7 +30,7 @@ trap 'rm -rf "$STAGE"' EXIT
 
 # 1. Static TUI binary — the zero-install artifact ships it prebuilt.
 echo "==> Building static TUI..."
-( cd dialog && CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o syntropia-apps-tui . )
+( cd dialog && CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o r4-apps-tui . )
 
 # 2. Source tarball (AUR) — plain tar for cross-machine reproducibility.
 echo "==> Building source tarball (AUR)..."
@@ -41,8 +41,8 @@ git archive --format=tar --prefix="app-wiz4rd-$VER/" --mtime="$MTIME" \
 echo "==> Building zero-install tarball..."
 STAGEDIR="$STAGE/app-wiz4rd-$VER"
 mkdir -p "$STAGEDIR/dialog"
-cp app-wiz4rd apps.list syntropia-apps.desktop "$STAGEDIR/"
-cp dialog/syntropia-apps-tui "$STAGEDIR/dialog/"
+cp app-wiz4rd apps.list r4-apps.desktop "$STAGEDIR/"
+cp dialog/r4-apps-tui "$STAGEDIR/dialog/"
 cp LICENSE "$STAGEDIR/LICENSE"
 cat > "$STAGEDIR/README.md" <<EOF
 # app-wiz4rd $VER — zero-install
@@ -59,7 +59,7 @@ tar -czf "$OUT/app-wiz4rd-$VER-$ARCH.tar.gz" \
     --sort=name --numeric-owner --owner=0 --group=0 -C "$STAGE" "app-wiz4rd-$VER"
 
 # Build artifact — keep the tree clean (gitignored anyway).
-rm -f dialog/syntropia-apps-tui
+rm -f dialog/r4-apps-tui
 
 echo
 echo "Artifacts in $OUT/:"

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 😈 app-wiz4rd — the Syntropia "pick your favorite apps" installer.
+# 😈 app-wiz4rd — the R4 "pick your favorite apps" installer.
 #
 # The UI is a full-width fzf picker (with a numbered-list fallback when fzf is
 # not installed). This script drives it: resolve the catalog, run the picker in
@@ -9,13 +9,13 @@
 # Modes: (no args) run · --once · --resume · --config FILE · --install-autostart
 #        · --remove-autostart
 # Catalog: category|name|package|description[|aliases] (package may be an https://
-# URL → a web-app launcher). Resolution: --config, ~/.config/syntropia/apps.list,
-# /etc/syntropia/apps.list, apps.list next to the script (or /usr/share/app-wiz4rd).
+# URL → a web-app launcher). Resolution: --config, ~/.config/r4/apps.list,
+# /etc/r4/apps.list, apps.list next to the script (or /usr/share/app-wiz4rd).
 #
 # Offline behaviour: every choice is written to a pending queue BEFORE yay is
 # asked to install anything, and only successful installs leave the queue. A
 # run without network therefore loses nothing: the picks wait in
-# ~/.config/syntropia/apps-wizard.pending, --once keeps firing until the queue is
+# ~/.config/r4/apps-wizard.pending, --once keeps firing until the queue is
 # empty, and `--resume` installs whatever is still waiting. When the picker
 # starts offline it offers nmtui-connect first, and every install is teed to
 # ~/.local/state/app-wiz4rd/install.log so output survives a closed window.
@@ -25,14 +25,14 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # Packaged layout (AUR): the script lives in /usr/bin, assets in /usr/share.
 PKG_DIR="/usr/share/app-wiz4rd"
-# Syntropia-shipped local helpers (e.g. syntropia-ssh-setup), not pacman/AUR packages.
-HELPER_BIN_DIR="${SYNTROPIA_BIN_DIR:-/usr/local/bin}"
+# R4-shipped local helpers (e.g. r4-ssh-setup), not pacman/AUR packages.
+HELPER_BIN_DIR="${R4_BIN_DIR:-/usr/local/bin}"
 CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
 AUTOSTART_DIR="$CONFIG_HOME/autostart"
-DONE_MARKER="$CONFIG_HOME/syntropia/apps-wizard.done"
+DONE_MARKER="$CONFIG_HOME/r4/apps-wizard.done"
 # Choices that still need installing. Its presence is what makes a completed
 # wizard run again — see the --once gate at the bottom.
-PENDING_FILE="$CONFIG_HOME/syntropia/apps-wizard.pending"
+PENDING_FILE="$CONFIG_HOME/r4/apps-wizard.pending"
 # Install output + run traces. The autostart path has no console when the
 # terminal relaunch fails, and a silent wizard is indistinguishable from one
 # that never ran — so both are always recorded somewhere the user can read.
@@ -40,15 +40,15 @@ STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/app-wiz4rd"
 INSTALL_LOG="$STATE_DIR/install.log"
 BUNDLED_CATALOG="$SCRIPT_DIR/apps.list"
 [[ -f "$BUNDLED_CATALOG" ]] || BUNDLED_CATALOG="$PKG_DIR/apps.list"
-DESKTOP_TEMPLATE="$SCRIPT_DIR/syntropia-apps.desktop"
-[[ -f "$DESKTOP_TEMPLATE" ]] || DESKTOP_TEMPLATE="$PKG_DIR/syntropia-apps.desktop"
+DESKTOP_TEMPLATE="$SCRIPT_DIR/r4-apps.desktop"
+[[ -f "$DESKTOP_TEMPLATE" ]] || DESKTOP_TEMPLATE="$PKG_DIR/r4-apps.desktop"
 
 BANNER="$(cat <<'BANNER_EOF'
-   _______  ___   ____________  ____  ____  _______
-  / ___/\ \/ / | / /_  __/ __ \/ __ \/ __ \/  _/   |
-  \__ \  \  /  |/ / / / / /_/ / / / / /_/ // // /| |
- ___/ /  / / /|  / / / / _, _/ /_/ / ____// // ___ |
-/____/  /_/_/ |_/ /_/ /_/ |_|\____/_/   /___/_/  |_|
+┌───────  ┌──       
+┌──   ┌── ┌──  ┌──  
+┌───────  ┌─────────
+┌──   ┌──      ┌──  
+┌──    ┌──     ┌──  
 BANNER_EOF
 )"
 
@@ -67,7 +67,7 @@ log() {
 # Desktop notification for the paths that have no terminal to print to.
 notify() {
     if have notify-send; then
-        notify-send --app-name="Syntropia" "Syntropia apps" "$1" >/dev/null 2>&1 || true
+        notify-send --app-name="R4" "R4 apps" "$1" >/dev/null 2>&1 || true
     fi
 }
 
@@ -199,9 +199,9 @@ connectivity_prompt() {
 
 resolve_catalog() {
     [[ -n "$CATALOG" ]] && { [[ -f "$CATALOG" ]] || die "catalog not found: $CATALOG"; echo "$CATALOG"; return; }
-    local user_catalog="$CONFIG_HOME/syntropia/apps.list"
+    local user_catalog="$CONFIG_HOME/r4/apps.list"
     [[ -f "$user_catalog" ]] && { echo "$user_catalog"; return; }
-    [[ -f /etc/syntropia/apps.list ]] && { echo "/etc/syntropia/apps.list"; return; }
+    [[ -f /etc/r4/apps.list ]] && { echo "/etc/r4/apps.list"; return; }
     echo "$BUNDLED_CATALOG"
 }
 
@@ -259,7 +259,7 @@ rows() {
             # so a full row never wraps.
             desc_w = width - 44 - 6
             if (desc_w < 16) desc_w = 16
-            c["Syntropia"] = "\033[1;38;5;117m"
+            c["R4"] = "\033[1;38;5;117m"
             c["Chat"]      = "\033[38;5;80m"
             c["Browser"]   = "\033[38;5;75m"
             c["DAW"]       = "\033[38;5;177m"
@@ -307,7 +307,7 @@ centre() {
 
 picker() {
     local cat_file="${1:-$(resolve_catalog)}"
-    if [[ -z "${SYNTROPIA_PICKER_NO_FZF:-}" ]] && command -v fzf >/dev/null 2>&1; then
+    if [[ -z "${R4_PICKER_NO_FZF:-}" ]] && command -v fzf >/dev/null 2>&1; then
         # fzf cannot tell "nothing ticked" from "the row under the cursor": with
         # an empty selection, {+} expands to the current row. So the ticked set is
         # maintained here, by the toggle bindings, in $picked — that is also what
@@ -345,7 +345,7 @@ if (( count == 0 )); then
     printf '\n\033[1m😈 Nothing ticked — SPACE to tick, ENTER to install, ESC to cancel.\033[0m\n' >/dev/tty
     exit 0
 fi
-if [[ -n "${SYNTROPIA_WIZARD_ASSUME_YES:-}" ]]; then
+if [[ -n "${R4_WIZARD_ASSUME_YES:-}" ]]; then
     printf 'y' >"$decision"
     [[ -n "$confirmed" ]] && printf 'y' >"$confirmed"
     exit 0
@@ -453,7 +453,7 @@ EOS
 create_web_launcher() {
     local name="$1" url="$2" slug launcher exec_line
     slug="$(printf '%s' "$name" | tr '[:upper:]' '[:lower:]' | tr -cs '[:alnum:]' '-' | sed 's/^-*//; s/-*$//')"
-    launcher="${XDG_DATA_HOME:-$HOME/.local/share}/applications/syntropia-$slug.desktop"
+    launcher="${XDG_DATA_HOME:-$HOME/.local/share}/applications/r4-$slug.desktop"
     if have brave; then exec_line="brave --app=$url"
     elif have chromium; then exec_line="chromium --app=$url"
     elif have firefox; then exec_line="firefox --new-window $url"
@@ -469,7 +469,7 @@ Exec=$exec_line
 Icon=applications-internet
 Terminal=false
 Categories=Network;
-X-Syntropia-WebApp=true
+X-R4-WebApp=true
 EOF
     echo "  ✅ $name  →  $launcher"
 }
@@ -492,7 +492,7 @@ load_web_names() {
 }
 
 # Install everything in the pending queue. Web apps only need a local launcher
-# and Syntropia helpers live in $HELPER_BIN_DIR, so neither needs yay; native
+# and R4 helpers live in $HELPER_BIN_DIR, so neither needs yay; native
 # packages need yay and a working mirror.
 # Returns non-zero when anything is still queued afterwards.
 process_pending() {
@@ -510,7 +510,7 @@ process_pending() {
         if [[ "$pkg" == http* ]]; then
             web_urls+=("$pkg")
             web_names+=("${WEB_NAME[$pkg]:-$pkg}")
-        elif [[ "$pkg" == syntropia-* && -x "$HELPER_BIN_DIR/$pkg" ]]; then
+        elif [[ "$pkg" == r4-* && -x "$HELPER_BIN_DIR/$pkg" ]]; then
             helpers+=("$pkg")
         else
             native+=("$pkg")
@@ -526,7 +526,7 @@ process_pending() {
     fi
 
     if [[ ${#helpers[@]} -gt 0 ]]; then
-        echo "Running Syntropia helpers: ${helpers[*]}"
+        echo "Running R4 helpers: ${helpers[*]}"
         echo "   (the output is also saved to $INSTALL_LOG)"
         echo
         for pkg in "${helpers[@]}"; do
@@ -619,7 +619,7 @@ run_dialog() {
 
     # Autostart launches us detached (no TTY) — relaunch inside a terminal;
     # the inner run then installs inline in that same terminal.
-    if [[ ! -t 0 && -z "${SYNTROPIA_PICKER_NO_FZF:-}" ]]; then
+    if [[ ! -t 0 && -z "${R4_PICKER_NO_FZF:-}" ]]; then
         local -a relaunch=("$0")
         [[ "$MODE" == "once" ]] && relaunch+=(--once)
         [[ "$MODE" == "resume" ]] && relaunch+=(--resume)
@@ -694,8 +694,8 @@ run_dialog() {
 
         # Skipped when fzf already confirmed in-place, when there is no tty
         # (autostart relaunch), or when the test harness sets
-        # SYNTROPIA_WIZARD_ASSUME_YES.
-        if [[ ! -s "$WIZARD_CONFIRMED_FILE" && -t 0 && -z "${SYNTROPIA_WIZARD_ASSUME_YES:-}" ]]; then
+        # R4_WIZARD_ASSUME_YES.
+        if [[ ! -s "$WIZARD_CONFIRMED_FILE" && -t 0 && -z "${R4_WIZARD_ASSUME_YES:-}" ]]; then
             local row reply
             echo
             echo "😈 Ready to install ${#selected[@]} app(s):"
@@ -757,13 +757,13 @@ install_autostart() {
     mkdir -p "$AUTOSTART_DIR"
     local script_path
     script_path="$SCRIPT_DIR/$(basename "$0")"
-    sed "s|@SCRIPT@|$script_path|" "$DESKTOP_TEMPLATE" > "$AUTOSTART_DIR/syntropia-apps.desktop"
-    echo "Autostart entry installed: $AUTOSTART_DIR/syntropia-apps.desktop"
+    sed "s|@SCRIPT@|$script_path|" "$DESKTOP_TEMPLATE" > "$AUTOSTART_DIR/r4-apps.desktop"
+    echo "Autostart entry installed: $AUTOSTART_DIR/r4-apps.desktop"
     echo "It will run once on your next login (and again if apps are still pending)."
 }
 
 remove_autostart() {
-    rm -f "$AUTOSTART_DIR/syntropia-apps.desktop"
+    rm -f "$AUTOSTART_DIR/r4-apps.desktop"
     echo "Autostart entry removed."
 }
 

@@ -1,4 +1,4 @@
-// 😈 Syntropia Apps TUI — the glamorous pick-your-apps dialog.
+// 😈 R4 Apps TUI — the glamorous pick-your-apps dialog.
 //
 // A Bubble Tea (Charm ecosystem) dialog: dark glamour theme, category
 // groups, keyboard-first checkbox list. Enter installs the ticked apps from
@@ -16,7 +16,7 @@
 // Dependencies: none at runtime (static binary). Built from source with
 // the Go toolchain (bubbletea + lipgloss).
 //
-// Usage: syntropia-apps-tui <apps.list> [output-file]
+// Usage: r4-apps-tui <apps.list> [output-file]
 
 package main
 
@@ -110,15 +110,15 @@ func loadCatalog(path string) ([]group, error) {
 
 // ---------- gradient title ----------
 
-// The ASCII-art banner — oh-my-logo Slant font, 52 cols × 5 rows.
-// Generated: oh-my-logo "SYNTROPIA" sunset --font Slant
-// CC0 licensed (oh-my-logo logos are public domain). Colors applied
-// per-row by gradientText to give a violet→pink horizontal sweep.
-const bannerArt = `   _______  ___   ____________  ____  ____  _______ 
-  / ___/\ \/ / | / /_  __/ __ \/ __ \/ __ \/  _/   |
-  \__ \  \  /  |/ / / / / /_/ / / / / /_/ // // /| |
- ___/ /  / / /|  / / / / _, _/ /_/ / ____// // ___ |
-/____/  /_/_/ |_/ /_/ /_/ |_|\____/_/   /___/_/  |_|`
+// The ASCII-art banner — "R4" in the AtlantisSmB TheDraw font, 20 cols × 5 rows
+// (same art as the R4 fastfetch logo, Branding/r4/fastfetch-logo.txt in
+// Project-Syntropia). Colors applied per-row by gradientText to give a
+// violet→pink horizontal sweep.
+const bannerArt = `┌───────  ┌──       
+┌──   ┌── ┌──  ┌──  
+┌───────  ┌─────────
+┌──   ┌──      ┌──  
+┌──    ┌──     ┌──  `
 
 func lerpByte(a, b byte, t float64) byte {
 	return byte(float64(a) + (float64(b)-float64(a))*t)
@@ -572,7 +572,7 @@ func (m model) View() string {
 	} else {
 		title = lipgloss.NewStyle().Bold(true).Align(lipgloss.Center).Width(innerW).
 			Background(lipgloss.Color(bg)).
-			Render(gradientText("😈 SYNTROPIA", gradFrom, gradTo))
+			Render(gradientText("😈 R4", gradFrom, gradTo))
 	}
 	sub := lipgloss.NewStyle().Foreground(lipgloss.Color(dimC)).
 		Background(lipgloss.Color(bg)).
@@ -738,7 +738,7 @@ func (m model) View() string {
 
 func main() {
 	if len(os.Args) < 2 {
-		fmt.Fprintln(os.Stderr, "usage: syntropia-apps-tui <apps.list> [output-file]")
+		fmt.Fprintln(os.Stderr, "usage: r4-apps-tui <apps.list> [output-file]")
 		os.Exit(2)
 	}
 	groups, err := loadCatalog(os.Args[1])
