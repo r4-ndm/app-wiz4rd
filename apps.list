@@ -27,6 +27,7 @@ AI|Hermes Agent|hermes-agent|Locally-run autonomous AI agent
 AI|Kiro IDE|kiro-ide|Agentic AI code editor
 AI|Ollama|ollama|Run local LLMs from terminal / API
 AI|Freebuff|freebuff-bin|AI coding agent for the terminal
+AI|Handy|handy-bin|Offline speech-to-text dictation (push-to-talk)
 
 Terminal|Ghostty|ghostty|Fast, native GPU-accelerated terminal
 Terminal|Warp|warp-terminal-bin|Fast Rust-based terminal with AI built-in
@@ -54,6 +55,7 @@ Privacy|Mysterium VPN|mysterium-vpn-desktop-bin|Decentralized P2P VPN client
 Privacy|QRedshift|qredshift|Screen color temperature & blue light filter
 Privacy|Pass|pass|Standard Unix password manager
 Privacy|qBittorrent|qbittorrent|BitTorrent client
+Privacy|Torlink|torlink|Terminal torrent finder and downloader (run: torlnk)
 
 Wallet|Electrum|electrum|Bitcoin wallet
 Wallet|ZKX Wallet|https://app.zkxwallet.com/#/unlock|Web wallet (requires Brave browser)
