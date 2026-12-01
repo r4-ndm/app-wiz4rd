@@ -111,7 +111,7 @@ func loadCatalog(path string) ([]group, error) {
 // ---------- gradient title ----------
 
 // The ASCII-art banner — "R4" in the AtlantisSmB TheDraw font, 20 cols × 5 rows
-// (same art as the R4 fastfetch logo, Branding/r4/fastfetch-logo.txt in
+// (same art as the R4 fastfetch logo, Branding/r4/logo.txt in
 // Project-Syntropia). Colors applied per-row by gradientText to give a
 // violet→pink horizontal sweep.
 const bannerArt = `┌───────  ┌──       
